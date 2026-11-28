@@ -1,0 +1,32 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Builds the per-user MSI.   dotnet build installer\BIMEra.ModelQA.Installer.wixproj -c Release
+    Build the add-in for Revit 2027 first (dotnet build ... -p:RevitVersion=2027).
+    Output: installer\bin\Release\BIMEra.ModelQA-<version>.msi  (version = the DLL's version)
+  -->
+  <PropertyGroup>
+    <OutputName>BIMEra.ModelQA</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Where each Revit year's build is (relative to this file). -->
+    <AddinBuildRoot>$(MSBuildThisFileDirectory)..\src\BIMEra.ModelQA\bin\Release</AddinBuildRoot>
+    <DefineConstants>BuildRoot=$(AddinBuildRoot)</DefineConstants>
+    <!-- Per-user install into the user's AppData: these checks assume per-machine layouts. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+  <!-- Put the version in the file name: BIMEra.ModelQA-1.0.0.msi -->
+  <Target Name="AddVersionToMsiName" AfterTargets="Build">
+    <GetAssemblyIdentity AssemblyFiles="$(AddinBuildRoot)\2027\BIMEra.ModelQA.dll">
+      <Output TaskParameter="Assemblies" ItemName="AddinIdentity" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <AddinVersion>%(AddinIdentity.Version)</AddinVersion>
+      <AddinVersion3>$([System.Version]::Parse($(AddinVersion)).ToString(3))</AddinVersion3>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)$(OutputName)-$(AddinVersion3).msi" />
+    <Delete Files="$(TargetPath)" />
+    <Message Importance="high" Text="MSI: $(TargetDir)$(OutputName)-$(AddinVersion3).msi" />
+  </Target>
+</Project>

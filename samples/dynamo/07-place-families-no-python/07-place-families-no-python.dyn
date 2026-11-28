@@ -1,0 +1,473 @@
+{
+  "Uuid": "5c8ef1ed-a9a1-4c31-bd31-e210182f711f",
+  "IsCustomNode": false,
+  "Description": "Built-in nodes only: places a family type in a row of points on a level.",
+  "Name": "07 Place families at points (no Python)",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "acb632d8fff04856ad387516e12b7087",
+      "Name": "Family type",
+      "Type": "selection",
+      "Type2": "dropdownSelection",
+      "Value": "M_Desk:1525 x 762mm",
+      "Description": "All family types available in the document."
+    },
+    {
+      "Id": "3c9717f54e4b4b62a44ad02f839ea931",
+      "Name": "Level",
+      "Type": "selection",
+      "Type2": "dropdownSelection",
+      "Value": "Ground Floor",
+      "Description": "Select a level in the active document"
+    },
+    {
+      "Id": "e34b1483dd8a45088a51f2de1280dc37",
+      "Name": "How many",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "5",
+      "MaximumValue": 20,
+      "MinimumValue": 1,
+      "StepValue": 1,
+      "NumberType": "Integer",
+      "Description": "Produces integer values"
+    },
+    {
+      "Id": "46b22d3ba4c54c1b9a2065edd377641e",
+      "Name": "Spacing (project length units)",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "2000.0",
+      "NumberType": "Double",
+      "Description": "Creates a number"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "b66577bebf7a48e68060614129d7d957",
+      "Name": "Placed",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "DSRevitNodesUI.FamilyTypes, DSRevitNodesUI",
+      "SelectedIndex": 0,
+      "SelectedString": "M_Desk:1525 x 762mm",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "fa7da331f2dd4f05a937a4ae2d643bfe",
+          "Name": "Family Type",
+          "Description": "All family types available in the document.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "All family types available in the document.",
+      "Id": "acb632d8fff04856ad387516e12b7087",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.Levels, DSRevitNodesUI",
+      "SelectedIndex": 0,
+      "SelectedString": "Ground Floor",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "da54f5d9e6974a5fa4bb5c5d1a58ae27",
+          "Name": "Levels",
+          "Description": "Select a level in the active document",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Select a level in the active document",
+      "Id": "3c9717f54e4b4b62a44ad02f839ea931",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.IntegerSlider, CoreNodeModels",
+      "NumberType": "Integer",
+      "InputValue": 5,
+      "MaximumValue": 20,
+      "MinimumValue": 1,
+      "StepValue": 1,
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "41db7a3f1aa745ea920abc54243d9694",
+          "Name": "",
+          "Description": "Int64",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Produces integer values",
+      "Id": "e34b1483dd8a45088a51f2de1280dc37",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "InputValue": 2000.0,
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "f23527a46b7340b988a41dc8a355735d",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a number",
+      "Id": "46b22d3ba4c54c1b9a2065edd377641e",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "NodeType": "CodeBlockNode",
+      "Code": "Point.ByCoordinates(0..#n..s, 0, 0);",
+      "Inputs": [
+        {
+          "Id": "af4a1cfac2364204b7ac13c761752ddf",
+          "Name": "n",
+          "Description": "n",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "5a81ed67e56648f8bc4398401bf73701",
+          "Name": "s",
+          "Description": "s",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "49f99a9482f84d12a9e6652c87de900c",
+          "Name": "",
+          "Description": "Value of expression at line 1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Id": "982cf94119594dc79f40468efed4e975",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "NodeType": "FunctionNode",
+      "FunctionSignature": "Revit.Elements.FamilyInstance.ByPointAndLevel@Revit.Elements.FamilyType,Autodesk.DesignScript.Geometry.Point,Revit.Elements.Level",
+      "Inputs": [
+        {
+          "Id": "71eb2befc2fa455a8d86eb35ae8bb740",
+          "Name": "familyType",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "3d56ee459adc45898aadd8c176cfaf0f",
+          "Name": "point",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "10c14b97bd5e44a99308c068ec374d91",
+          "Name": "level",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "828674bc74a54b1994b667ed2e679369",
+          "Name": "FamilyInstance",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Auto",
+      "Description": "FamilyInstance.ByPointAndLevel",
+      "Id": "f6d6836490ae4af8a171630b4915e599"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "NodeType": "FunctionNode",
+      "FunctionSignature": "DSCore.List.Count@var[]..[]",
+      "Inputs": [
+        {
+          "Id": "bf7fd33f8ff14723a54e46de78b47c70",
+          "Name": "list",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "b77a79224ddf4519a4bebf3c1abb81a0",
+          "Name": "int",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Auto",
+      "Description": "List.Count",
+      "Id": "a21b31dc44d3400d9fc6a01efd7ae44e"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "b78e8d23638f49229c0c77d1d3d36702",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "a03821de14e7491fb9bf8b99ecbe71a3",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "b66577bebf7a48e68060614129d7d957",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "41db7a3f1aa745ea920abc54243d9694",
+      "End": "af4a1cfac2364204b7ac13c761752ddf",
+      "Id": "b6dc7854d99747d7b760650e71f79eee",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "f23527a46b7340b988a41dc8a355735d",
+      "End": "5a81ed67e56648f8bc4398401bf73701",
+      "Id": "0e60e6a84bb94c678b66f6f44b2468cb",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fa7da331f2dd4f05a937a4ae2d643bfe",
+      "End": "71eb2befc2fa455a8d86eb35ae8bb740",
+      "Id": "433c3cb0c54b4adfaf2d724c51b1a690",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "49f99a9482f84d12a9e6652c87de900c",
+      "End": "3d56ee459adc45898aadd8c176cfaf0f",
+      "Id": "83b0a1b7f08c42b392e1babfc8c71b87",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "da54f5d9e6974a5fa4bb5c5d1a58ae27",
+      "End": "10c14b97bd5e44a99308c068ec374d91",
+      "Id": "ded531b622a44bcc806d9f97118ccf2c",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "828674bc74a54b1994b667ed2e679369",
+      "End": "bf7fd33f8ff14723a54e46de78b47c70",
+      "Id": "8e5ad9909b2a40158aec9e14e1689bf6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b77a79224ddf4519a4bebf3c1abb81a0",
+      "End": "b78e8d23638f49229c0c77d1d3d36702",
+      "Id": "da69081015384af6a3dcc69e8d96acb2",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Family type",
+        "ShowGeometry": true,
+        "Id": "acb632d8fff04856ad387516e12b7087",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Level",
+        "ShowGeometry": true,
+        "Id": "3c9717f54e4b4b62a44ad02f839ea931",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 150
+      },
+      {
+        "Name": "How many",
+        "ShowGeometry": true,
+        "Id": "e34b1483dd8a45088a51f2de1280dc37",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 300
+      },
+      {
+        "Name": "Spacing (project length units)",
+        "ShowGeometry": true,
+        "Id": "46b22d3ba4c54c1b9a2065edd377641e",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 450
+      },
+      {
+        "Name": "Points in a row",
+        "ShowGeometry": true,
+        "Id": "982cf94119594dc79f40468efed4e975",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 350,
+        "Y": 350
+      },
+      {
+        "Name": "FamilyInstance.ByPointAndLevel",
+        "ShowGeometry": true,
+        "Id": "f6d6836490ae4af8a171630b4915e599",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 700,
+        "Y": 100
+      },
+      {
+        "Name": "List.Count",
+        "ShowGeometry": true,
+        "Id": "a21b31dc44d3400d9fc6a01efd7ae44e",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 1050,
+        "Y": 100
+      },
+      {
+        "Name": "Placed",
+        "ShowGeometry": true,
+        "Id": "b66577bebf7a48e68060614129d7d957",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 1300,
+        "Y": 100
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "e1b6682a76a9447d93e647684ffb8e78",
+        "Title": "No Python needed: built-in nodes do this, and re-running moves the same instances instead of adding new ones.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

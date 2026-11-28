@@ -1,0 +1,10 @@
+<Project>
+  <!-- Read before the project file. Keeps each Revit year's temporary build files apart
+       (obj\2023, obj\2024, ...), so building 2025 and then 2026 (both .NET 8) never mixes them up. -->
+  <PropertyGroup>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2027</RevitVersion>
+    <BaseIntermediateOutputPath>obj\$(RevitVersion)\</BaseIntermediateOutputPath>
+    <!-- Never compile the other years' generated files. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

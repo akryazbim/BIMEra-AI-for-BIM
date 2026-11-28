@@ -1,0 +1,233 @@
+<!--
+  BIMEra "drafting sheet" theme for the Model QA window.
+  Merged in QaWindow.xaml with pack://application:,,,/BIMEra.ModelQA;component/UI/Theme.xaml
+  (add-ins have no App.xaml).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Colours -->
+  <SolidColorBrush x:Key="Paper" Color="#F6F3EC"/>
+  <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Ink" Color="#15253A"/>
+  <SolidColorBrush x:Key="Muted" Color="#5A6675"/>
+  <SolidColorBrush x:Key="Rule" Color="#D9D4C7"/>
+  <SolidColorBrush x:Key="Redline" Color="#C22F28"/>
+  <SolidColorBrush x:Key="RedlineTint" Color="#FBE9E7"/>
+  <SolidColorBrush x:Key="RevitBlue" Color="#1C62C2"/>
+  <SolidColorBrush x:Key="RevitBlueDark" Color="#154C97"/>
+  <SolidColorBrush x:Key="Amber" Color="#B7791F"/>
+  <SolidColorBrush x:Key="RowAlt" Color="#FBFAF6"/>
+  <SolidColorBrush x:Key="Selected" Color="#DCE8F8"/>
+
+  <!-- Text -->
+  <Style TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+  </Style>
+  <Style x:Key="Title" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+    <Setter Property="FontSize" Value="20"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+  </Style>
+  <Style x:Key="Small" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+  </Style>
+  <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource Small}">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="0,0,6,0"/>
+  </Style>
+  <!-- Text in a list cell: one line, "..." when too long, full text in the tooltip. -->
+  <Style x:Key="CellText" TargetType="TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+  </Style>
+  <!-- Severity word: red for Error, amber for Warning, grey for Info (the word is always there too). -->
+  <Style x:Key="SeverityText" TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+    <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Severity}" Value="Error">
+        <Setter Property="Foreground" Value="{StaticResource Redline}"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Severity}" Value="Warning">
+        <Setter Property="Foreground" Value="{StaticResource Amber}"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Buttons: blue primary, white-with-blue-outline secondary -->
+  <Style x:Key="PrimaryButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Background" Value="{StaticResource RevitBlue}"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Padding" Value="14,4"/>
+    <Setter Property="Margin" Value="8,0,0,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="B" Property="Background" Value="{StaticResource RevitBlueDark}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Ink}"/>
+              <Setter TargetName="B" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="B" Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+    <Setter Property="Foreground" Value="{StaticResource RevitBlue}"/>
+    <Setter Property="Background" Value="{StaticResource Panel}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{StaticResource RevitBlue}"
+                  BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="B" Property="Background" Value="{StaticResource Selected}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="B" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="B" Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Inputs -->
+  <Style TargetType="TextBox">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="MinHeight" Value="30"/>
+    <Setter Property="Padding" Value="6,4"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Background" Value="{StaticResource Panel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="MinHeight" Value="30"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+
+  <!-- The list -->
+  <Style TargetType="DataGrid">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Background" Value="{StaticResource Panel}"/>
+    <Setter Property="RowBackground" Value="{StaticResource Panel}"/>
+    <Setter Property="AlternatingRowBackground" Value="{StaticResource RowAlt}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+    <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Rule}"/>
+    <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+    <Setter Property="HeadersVisibility" Value="Column"/>
+    <Setter Property="RowHeight" Value="28"/>
+    <Setter Property="IsReadOnly" Value="True"/>
+    <Setter Property="AutoGenerateColumns" Value="False"/>
+    <Setter Property="SelectionMode" Value="Single"/>
+    <Setter Property="SelectionUnit" Value="FullRow"/>
+    <Setter Property="CanUserAddRows" Value="False"/>
+    <Setter Property="CanUserDeleteRows" Value="False"/>
+  </Style>
+  <Style TargetType="DataGridColumnHeader">
+    <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Background" Value="{StaticResource Paper}"/>
+    <Setter Property="Padding" Value="8,6"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+  </Style>
+  <!-- A failed check is a red row. -->
+  <Style TargetType="DataGridRow">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsCheckFailure}" Value="True">
+        <Setter Property="Background" Value="{StaticResource RedlineTint}"/>
+        <Setter Property="Foreground" Value="{StaticResource Redline}"/>
+        <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="DataGridCell">
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+            <ContentPresenter VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{StaticResource Selected}"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- A count card: a Button, so it is clickable and reachable with Tab.
+       The card that filters the list gets a blue double border and a light blue fill. -->
+  <Style x:Key="QaCard" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource Panel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Margin" Value="0,0,10,0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="14,8">
+            <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource RevitBlue}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Ink}"/>
+              <Setter TargetName="B" Property="BorderThickness" Value="2"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsActive}" Value="True">
+        <Setter Property="BorderBrush" Value="{StaticResource RevitBlue}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Background" Value="{StaticResource Selected}"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

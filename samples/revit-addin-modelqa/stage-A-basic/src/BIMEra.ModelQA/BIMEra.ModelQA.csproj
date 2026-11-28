@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Build settings for the BIMEra Model QA add-in (Revit 2023-2027 from one project).
+    Build one Revit year:  dotnet build -c Release -p:RevitVersion=2027
+    Output:                bin\Release\2027\  (the DLL + the .addin file)
+    RevitVersion's default (2027) is set in Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <AssemblyName>BIMEra.ModelQA</AssemblyName>
+    <RootNamespace>BIMEra.ModelQA</RootNamespace>
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\$(RevitVersion)\</OutputPath>
+    <!-- The add-in's version: shown in the results and used by the MSI later. -->
+    <Version>1.0.0</Version>
+    <!-- Keep your folder names and Windows user name out of the DLL: build paths are written relative to the project. -->
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <!-- Lets the code say "#if REVIT2023" in the few places where years differ. -->
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Which .NET each Revit year runs on. -->
+  <PropertyGroup Condition="'$(RevitVersion)' == '2023' Or '$(RevitVersion)' == '2024'">
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RevitVersion)' == '2025' Or '$(RevitVersion)' == '2026'">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RevitVersion)' == '2027'">
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The Revit API for the chosen year (reference only: Revit provides the real DLLs). -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="BIMEra.ModelQA.addin" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Resources\*.png" />
+  </ItemGroup>
+</Project>

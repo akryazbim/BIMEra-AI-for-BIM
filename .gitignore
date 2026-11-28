@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+*.msi
+*.wixpdb
+
+# Python
+__pycache__/
+*.pyc
+
+# Revit backups, logs and local files
+*.000?.rfa
+*.000?.rvt
+*.rvt
+*.log
+*.bak
+Thumbs.db
+desktop.ini

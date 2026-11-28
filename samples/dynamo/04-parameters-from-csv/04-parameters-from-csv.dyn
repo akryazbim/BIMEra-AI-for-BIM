@@ -1,0 +1,366 @@
+{
+  "Uuid": "406f3a12-1840-4f5a-b2db-db57d4630541",
+  "IsCustomNode": false,
+  "Description": "Writes when Apply = True. Fills room parameters from a CSV, matched by room Number.",
+  "Name": "04 Room parameters from a CSV",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "d6de4d0acac349ff85fb06d8225cccab",
+      "Name": "CSV file",
+      "Type": "string",
+      "Type2": "hostSelection",
+      "Value": "rooms.csv",
+      "Description": "Allows you to select a file on the system and returns its file path"
+    },
+    {
+      "Id": "4531a45b64164665bc4324ddffec844d",
+      "Name": "Transpose (True = one list per CSV row)",
+      "Type": "boolean",
+      "Type2": "boolean",
+      "Value": "true",
+      "Description": "Enables selection between True and False"
+    },
+    {
+      "Id": "a3d35565033b4b3ba37a616921451f95",
+      "Name": "Apply (False = preview)",
+      "Type": "boolean",
+      "Type2": "boolean",
+      "Value": "false",
+      "Description": "Enables selection between True and False"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "5f2281f66dfe4e11a6c10586d434ff3b",
+      "Name": "Report",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.Filename, CoreNodeModels",
+      "HintPath": "rooms.csv",
+      "InputValue": "rooms.csv",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "dd2150bc50804b1ebb7e7d57f215c9e4",
+          "Name": "",
+          "Description": "File Path",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Allows you to select a file on the system and returns its file path",
+      "Id": "d6de4d0acac349ff85fb06d8225cccab",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "NodeType": "BooleanInputNode",
+      "InputValue": true,
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "4d4118e8905b4e98aeffa1b2970104af",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Enables selection between True and False",
+      "Id": "4531a45b64164665bc4324ddffec844d",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "NodeType": "FunctionNode",
+      "FunctionSignature": "DSOffice.Data.ImportCSV@string,bool",
+      "Inputs": [
+        {
+          "Id": "7b622fd7d6a7423098ed315874ff5433",
+          "Name": "filePath",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "88c95bc55beb469eb683b1836a61dd78",
+          "Name": "transpose",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "b763e26eedb44d1cb0ece9ac848b33a4",
+          "Name": "list",
+          "Description": "",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Auto",
+      "Description": "Data.ImportCSV",
+      "Id": "ce8a4db158ac43f5b18fbbb051455bac"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "NodeType": "BooleanInputNode",
+      "InputValue": false,
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "f94e7f52e5784e87866b5f6c20cf5207",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Enables selection between True and False",
+      "Id": "a3d35565033b4b3ba37a616921451f95",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | WRITES to the model when Apply = True\r\n# What it does: fills room parameters from a CSV table, matching rows by room Number.\r\n#   CSV layout (first row = headers):\r\n#       Number, Comments, Occupancy\r\n#       101,    Checked,  Office\r\n#   Column 1 is the room Number. Every other header is a parameter name to fill.\r\n# Inputs:  IN[0] = the CSV rows (connect Data.ImportCSV -> this node)\r\n#          IN[1] = Apply: False = preview only (nothing changes), True = write the values\r\n# Output:  OUT = readable report, one line per change, problem or skipped row\r\n\r\nimport clr\r\nimport traceback\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import (FilteredElementCollector, BuiltInCategory,\r\n                               StorageType, UnitUtils)\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n\r\ndef clean(value):\r\n    \"\"\"CSV cells arrive as text or numbers; make them tidy text.\"\"\"\r\n    if value is None:\r\n        return \"\"\r\n    if isinstance(value, float) and value.is_integer():\r\n        value = int(value)        # 101.0 -> \"101\"\r\n    return str(value).strip()\r\n\r\n\r\ndef set_value(param, text):\r\n    \"\"\"Write text into a parameter, respecting its type. Returns None or a problem.\"\"\"\r\n    st = param.StorageType\r\n    if st == StorageType.String:\r\n        param.Set(text)\r\n    elif st == StorageType.Integer:\r\n        param.Set(int(float(text)))\r\n    elif st == StorageType.Double:\r\n        # The CSV is in project units (e.g. mm or m2); Revit stores feet internally\r\n        param.Set(UnitUtils.ConvertToInternalUnits(float(text), param.GetUnitTypeId()))\r\n    else:\r\n        return \"type '{}' can't be set from text\".format(st)\r\n    return None\r\n\r\n\r\ndef main():\r\n    rows = IN[0]\r\n    apply_changes = bool(IN[1]) if len(IN) > 1 else False\r\n    if not rows or len(rows) < 2:\r\n        return [\"The CSV needs a header row and at least one data row.\"]\r\n\r\n    headers = [clean(h) for h in rows[0]]\r\n    param_names = headers[1:]\r\n\r\n    # Find every room by its Number\r\n    rooms = {}\r\n    for room in (FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms)\r\n                 .WhereElementIsNotElementType()):\r\n        rooms.setdefault(room.Number, []).append(room)\r\n\r\n    report = []\r\n    changed = problems = 0\r\n    if apply_changes:\r\n        TransactionManager.Instance.EnsureInTransaction(doc)\r\n    try:\r\n        for row in rows[1:]:\r\n            cells = [clean(c) for c in row]\r\n            if not any(cells):\r\n                continue                              # blank line in the CSV\r\n            number = cells[0]\r\n            matches = rooms.get(number, [])\r\n            if not matches:\r\n                report.append(\"NOT FOUND | room {}\".format(number))\r\n                problems += 1\r\n                continue\r\n            if len(matches) > 1:\r\n                report.append(\"CHECK     | {} rooms share number {}; all updated\"\r\n                              .format(len(matches), number))\r\n            for room in matches:\r\n                for name, text in zip(param_names, cells[1:]):\r\n                    param = room.LookupParameter(name)\r\n                    if param is None:\r\n                        report.append(\"NO PARAM  | room {}: no parameter '{}'\".format(number, name))\r\n                        problems += 1\r\n                        continue\r\n                    if param.IsReadOnly:\r\n                        report.append(\"READ-ONLY | room {}: '{}'\".format(number, name))\r\n                        problems += 1\r\n                        continue\r\n                    old = param.AsValueString() or param.AsString() or \"\"\r\n                    if old == text:\r\n                        continue                      # already right: leave it alone\r\n                    try:\r\n                        issue = set_value(param, text) if apply_changes else None\r\n                    except Exception as e:\r\n                        issue = str(e)\r\n                    if issue:\r\n                        report.append(\"FAILED    | room {} '{}': {}\".format(number, name, issue))\r\n                        problems += 1\r\n                    else:\r\n                        verb = \"SET\" if apply_changes else \"WOULD SET\"\r\n                        report.append(\"{:<9} | room {} '{}': '{}' -> '{}'\"\r\n                                      .format(verb, number, name, old, text))\r\n                        changed += 1\r\n    finally:\r\n        if apply_changes:\r\n            TransactionManager.Instance.TransactionTaskDone()\r\n\r\n    mode = \"APPLIED\" if apply_changes else \"PREVIEW (set Apply to True to write)\"\r\n    report.insert(0, \"{}: {} values to change, {} problems\".format(mode, changed, problems))\r\n    return report\r\n\r\n\r\ntry:\r\n    OUT = main()\r\nexcept Exception:\r\n    OUT = [\"ERROR - copy this whole message back to the AI:\", traceback.format_exc()]\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "2ed6a4e69e8648328dfd8ece4624ae8f",
+      "Inputs": [
+        {
+          "Id": "2ac7bcecad8e42f9a1ae01377638ee89",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "05a1f2c93e624f3e831a64a5687f677f",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "16a2d5e1dbed477eae509827138ff684",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "990dfb02cf5a45afb94f19006f863f7d",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "42a6b8e788ff47aeb70d50d8d499b097",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "5f2281f66dfe4e11a6c10586d434ff3b",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "dd2150bc50804b1ebb7e7d57f215c9e4",
+      "End": "7b622fd7d6a7423098ed315874ff5433",
+      "Id": "80b75e7d07aa4e9b98769f3e97841615",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "4d4118e8905b4e98aeffa1b2970104af",
+      "End": "88c95bc55beb469eb683b1836a61dd78",
+      "Id": "bb92a2dcf77541f0b96af0e054c7c9d3",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b763e26eedb44d1cb0ece9ac848b33a4",
+      "End": "2ac7bcecad8e42f9a1ae01377638ee89",
+      "Id": "4a99d323c5a1439f92e6132bc7883b8a",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "f94e7f52e5784e87866b5f6c20cf5207",
+      "End": "05a1f2c93e624f3e831a64a5687f677f",
+      "Id": "6d5431a6ac33418698fac6f4de5e531e",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "16a2d5e1dbed477eae509827138ff684",
+      "End": "990dfb02cf5a45afb94f19006f863f7d",
+      "Id": "cf0b511461a84116861989bc1d627541",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "CSV file",
+        "ShowGeometry": true,
+        "Id": "d6de4d0acac349ff85fb06d8225cccab",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Transpose (True = one list per CSV row)",
+        "ShowGeometry": true,
+        "Id": "4531a45b64164665bc4324ddffec844d",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 150
+      },
+      {
+        "Name": "Data.ImportCSV",
+        "ShowGeometry": true,
+        "Id": "ce8a4db158ac43f5b18fbbb051455bac",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 300,
+        "Y": 0
+      },
+      {
+        "Name": "Apply (False = preview)",
+        "ShowGeometry": true,
+        "Id": "a3d35565033b4b3ba37a616921451f95",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 300,
+        "Y": 200
+      },
+      {
+        "Name": "Set parameters from CSV (Python)",
+        "ShowGeometry": true,
+        "Id": "2ed6a4e69e8648328dfd8ece4624ae8f",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 600,
+        "Y": 50
+      },
+      {
+        "Name": "Report",
+        "ShowGeometry": true,
+        "Id": "5f2281f66dfe4e11a6c10586d434ff3b",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 950,
+        "Y": 50
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "599129753ae442d39a9ac6b32d79430f",
+        "Title": "Nodes read the file (Data.ImportCSV, transpose = True so each CSV line is one list); Python matches rows to rooms. Run with Apply = False first, read the report, then True. Test on a copy.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

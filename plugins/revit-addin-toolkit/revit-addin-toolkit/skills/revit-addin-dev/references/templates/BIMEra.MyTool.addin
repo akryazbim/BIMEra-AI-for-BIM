@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Revit's address book: at start-up Revit reads this file, loads the DLL and starts the class.
+     The Assembly path is relative to this file's folder. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIMEra MyTool</Name>
+    <Assembly>BIMEra.MyTool\BIMEra.MyTool.dll</Assembly>
+    <!-- Make a NEW GUID for every add-in; never copy another add-in's. -->
+    <AddInId>00000000-0000-0000-0000-000000000000</AddInId>
+    <FullClassName>BIMEra.MyTool.App</FullClassName>
+    <VendorId>BIMEra</VendorId>
+    <VendorDescription>BIMEra, AI for BIM Professionals</VendorDescription>
+  </AddIn>
+</RevitAddIns>

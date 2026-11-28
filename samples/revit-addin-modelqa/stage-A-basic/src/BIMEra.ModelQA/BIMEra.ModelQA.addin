@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Revit's address book: at start-up Revit reads this file, loads the DLL and starts the class.
+     The Assembly path is relative to this file's folder. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIMEra Model QA</Name>
+    <Assembly>BIMEra.ModelQA\BIMEra.ModelQA.dll</Assembly>
+    <!-- This add-in's own id. Never change it, never reuse it for another add-in. -->
+    <AddInId>b82d8576-de23-410a-96d4-17cf53ca8cb3</AddInId>
+    <FullClassName>BIMEra.ModelQA.App</FullClassName>
+    <VendorId>BIMEra</VendorId>
+    <VendorDescription>BIMEra, AI for BIM Professionals</VendorDescription>
+  </AddIn>
+</RevitAddIns>

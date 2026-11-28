@@ -1,0 +1,270 @@
+{
+  "Uuid": "b3d9ea12-dfed-47a5-a28f-6031d2d23870",
+  "IsCustomNode": false,
+  "Description": "Read-only. Lists rooms smaller or larger than a range, and rooms not placed or not enclosed.",
+  "Name": "01 Rooms outside an area range",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "2bf4e51668564b82a036df9f85d6052f",
+      "Name": "Minimum area",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "10.0",
+      "NumberType": "Double",
+      "Description": "Creates a number"
+    },
+    {
+      "Id": "ae641728e3854869a2ce8550bce4ab66",
+      "Name": "Maximum area",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "40.0",
+      "NumberType": "Double",
+      "Description": "Creates a number"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "e7c791eeba8142a794e3e548dc5d314b",
+      "Name": "Rooms outside the range",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "InputValue": 10.0,
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "dfa70e383d224bcd93367cfe9c5994eb",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a number",
+      "Id": "2bf4e51668564b82a036df9f85d6052f",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "InputValue": 40.0,
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "480808f3ef324d949d988ab4f123c2df",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a number",
+      "Id": "ae641728e3854869a2ce8550bce4ab66",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | read-only (changes nothing)\r\n# What it does: lists rooms whose area is below a minimum or above a maximum,\r\n#               plus rooms that are not placed or not enclosed (area 0).\r\n# Inputs:  IN[0] = minimum area, IN[1] = maximum area\r\n#          (both in the project's area units, for example m2)\r\n# Output:  OUT = readable lines, one per room, with the summary first\r\n\r\nimport clr\r\nimport traceback\r\n\r\n# Revit API: the classes we use\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import (FilteredElementCollector, BuiltInCategory,\r\n                               BuiltInParameter, SpecTypeId, UnitUtils, LabelUtils)\r\n\r\n# Dynamo's link to the open Revit model\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n\r\ndef main():\r\n    # 1. Read and check the inputs\r\n    try:\r\n        min_area = float(IN[0])\r\n        max_area = float(IN[1])\r\n    except (TypeError, ValueError):\r\n        return [\"Please connect two numbers: IN[0] = minimum area, IN[1] = maximum area.\"]\r\n    if min_area > max_area:\r\n        min_area, max_area = max_area, min_area   # swapped by mistake: fix quietly\r\n\r\n    # 2. Revit stores area in square feet. Find the project's display unit (m2, ft2 ...)\r\n    area_unit = doc.GetUnits().GetFormatOptions(SpecTypeId.Area).GetUnitTypeId()\r\n    unit = LabelUtils.GetLabelForUnit(area_unit)\r\n\r\n    # 3. Collect every room in the model\r\n    rooms = (FilteredElementCollector(doc)\r\n             .OfCategory(BuiltInCategory.OST_Rooms)\r\n             .WhereElementIsNotElementType())\r\n\r\n    small, large, problems = [], [], []\r\n    ok_count = 0\r\n    for room in rooms:\r\n        name = room.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() or \"(no name)\"\r\n        level = room.Level.Name if room.Level else \"(no level)\"\r\n        label = \"{} | {} {}\".format(level, room.Number, name)\r\n\r\n        if room.Location is None:            # in the schedule but never placed\r\n            problems.append(\"NOT PLACED   | \" + label)\r\n            continue\r\n        if room.Area <= 0:                    # placed, but walls don't close it\r\n            problems.append(\"NOT ENCLOSED | \" + label)\r\n            continue\r\n\r\n        area = UnitUtils.ConvertFromInternalUnits(room.Area, area_unit)\r\n        text = \"{} | {:.2f} {}\".format(label, area, unit)\r\n        if area < min_area:\r\n            small.append(\"TOO SMALL    | \" + text)\r\n        elif area > max_area:\r\n            large.append(\"TOO LARGE    | \" + text)\r\n        else:\r\n            ok_count += 1\r\n\r\n    summary = (\"Range {:g}-{:g} {}: {} too small, {} too large, {} not placed/enclosed, {} OK\"\r\n               .format(min_area, max_area, unit, len(small), len(large), len(problems), ok_count))\r\n    return [summary] + sorted(small) + sorted(large) + sorted(problems)\r\n\r\n\r\n# Run, and turn any unexpected error into a message you can paste back to the AI\r\ntry:\r\n    OUT = main()\r\nexcept Exception:\r\n    OUT = [\"ERROR - copy this whole message back to the AI:\", traceback.format_exc()]\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "39b3bcf17aac4bac8b541d0a9f08d76b",
+      "Inputs": [
+        {
+          "Id": "40ea359e5bff4808a3a1452b63af3485",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "4b57db82752b4b78b5f38f6769fc3780",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c701e63866a5450b8c1c6c9774c21df3",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "a21191ce65264531b94f2e5b781f2dfd",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4a549a2ceda34a40907d5df3a7191c58",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "e7c791eeba8142a794e3e548dc5d314b",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "dfa70e383d224bcd93367cfe9c5994eb",
+      "End": "40ea359e5bff4808a3a1452b63af3485",
+      "Id": "2946c57a420c44a0baf5eed5e784a751",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "480808f3ef324d949d988ab4f123c2df",
+      "End": "4b57db82752b4b78b5f38f6769fc3780",
+      "Id": "3a3c6b776b8c47bda3003aa38a05fcc7",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "c701e63866a5450b8c1c6c9774c21df3",
+      "End": "a21191ce65264531b94f2e5b781f2dfd",
+      "Id": "58be83c4a8b14024a7ee12c77fe57dcd",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Minimum area",
+        "ShowGeometry": true,
+        "Id": "2bf4e51668564b82a036df9f85d6052f",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Maximum area",
+        "ShowGeometry": true,
+        "Id": "ae641728e3854869a2ce8550bce4ab66",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 150
+      },
+      {
+        "Name": "Rooms outside range (Python)",
+        "ShowGeometry": true,
+        "Id": "39b3bcf17aac4bac8b541d0a9f08d76b",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 300,
+        "Y": 50
+      },
+      {
+        "Name": "Rooms outside the range",
+        "ShowGeometry": true,
+        "Id": "e7c791eeba8142a794e3e548dc5d314b",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 650,
+        "Y": 50
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "fe0bc60e1c554890aaa1f9d61f52285e",
+        "Title": "Areas are in the project's area units (m2 in a metric project). Read-only: run it as often as you like.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

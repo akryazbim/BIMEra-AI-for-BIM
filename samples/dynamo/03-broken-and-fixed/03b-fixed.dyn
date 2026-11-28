@@ -1,0 +1,158 @@
+{
+  "Uuid": "ea09a171-32cf-4e9c-a942-1a51536b2942",
+  "IsCustomNode": false,
+  "Description": "Lists every wall with its element ID and type name. Fixed for Revit 2027.",
+  "Name": "03b FIXED: walls with ID and type",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [
+    {
+      "Id": "0167f9f4b5e844f1acd5d69d7dee9f2a",
+      "Name": "Walls: ID and type",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | read-only (changes nothing)\r\n# What it does: lists every wall with its element ID and wall type name.\r\n# Fixed version of broken_from_forum.py.\r\n#   The fix: ElementId.IntegerValue no longer exists in Revit 2026 and later.\r\n#            Element IDs are now 64-bit numbers: use ElementId.Value instead.\r\n# Inputs:  none\r\n# Output:  OUT = list of [element ID, wall type name]\r\n\r\nimport clr\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import FilteredElementCollector, Wall\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\nwalls = FilteredElementCollector(doc).OfClass(Wall).WhereElementIsNotElementType()\r\n\r\nOUT = [[w.Id.Value, w.Name] for w in walls]   # .Value replaces .IntegerValue\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "4c2df6d126ad46a3a457ba1d02d14912",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "9569d9aee30944acb783da4eb2e123a8",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "e0da707ace5646fe8ab11481626fbfe8",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "a86d8169d54a43329d228561c1ea7e0d",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "0167f9f4b5e844f1acd5d69d7dee9f2a",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "9569d9aee30944acb783da4eb2e123a8",
+      "End": "e0da707ace5646fe8ab11481626fbfe8",
+      "Id": "8bb0e7817d8e4ad8a517fbda389f4124",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Walls with ID (Python)",
+        "ShowGeometry": true,
+        "Id": "4c2df6d126ad46a3a457ba1d02d14912",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Walls: ID and type",
+        "ShowGeometry": true,
+        "Id": "0167f9f4b5e844f1acd5d69d7dee9f2a",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 350,
+        "Y": 0
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "e744daa33e0f46cdbf3ac490797a1bf8",
+        "Title": "Fixed: ElementId.IntegerValue -> ElementId.Value (Revit 2026+).",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

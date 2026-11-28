@@ -1,0 +1,266 @@
+{
+  "Uuid": "04e5e68e-97a6-4842-8736-a4fe250ee329",
+  "IsCustomNode": false,
+  "Description": "Writes when Apply = True. Door Mark = room number + count, e.g. 101-1, 101-2.",
+  "Name": "05 Renumber doors by room",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "067e32b8790d4b89ad792b599d1d0f0f",
+      "Name": "Apply (False = preview)",
+      "Type": "boolean",
+      "Type2": "boolean",
+      "Value": "false",
+      "Description": "Enables selection between True and False"
+    },
+    {
+      "Id": "bbccfa74ba8d45539d2a3c1853773421",
+      "Name": "Separator",
+      "Type": "string",
+      "Type2": "string",
+      "Value": "-",
+      "Description": "Creates a string"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "83c173419ed74ba4b70e5a0379dff671",
+      "Name": "Report",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "NodeType": "BooleanInputNode",
+      "InputValue": false,
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "1ae4a4e81b5449569975b1019f51fadc",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Enables selection between True and False",
+      "Id": "067e32b8790d4b89ad792b599d1d0f0f",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "NodeType": "StringInputNode",
+      "InputValue": "-",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "b661692576db4f0d869b69dcbd84e656",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a string",
+      "Id": "bbccfa74ba8d45539d2a3c1853773421",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | WRITES to the model when Apply = True\r\n# What it does: gives every door a Mark based on the room it opens into:\r\n#               room 101 with three doors -> 101-1, 101-2, 101-3\r\n#               (doors in a room are numbered left to right, then bottom to top)\r\n# Rules:   the door's \"To Room\" is used; if it has none, its \"From Room\".\r\n#          Doors with no room at all are listed and left unchanged.\r\n# Inputs:  IN[0] = Apply: False = preview only, True = write the new Marks\r\n#          IN[1] = separator between room number and door count (default \"-\")\r\n# Output:  OUT = readable report\r\n\r\nimport clr\r\nimport traceback\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import FilteredElementCollector, BuiltInCategory, BuiltInParameter\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n\r\ndef room_of(door):\r\n    \"\"\"The room a door opens into (To Room), else the room it opens from.\"\"\"\r\n    return door.ToRoom or door.FromRoom\r\n\r\n\r\ndef position(door):\r\n    \"\"\"Where the door is, for sorting. Some doors (e.g. in curtain walls) have no\r\n    location point, so use the middle of their bounding box instead.\"\"\"\r\n    loc = door.Location\r\n    if loc is not None and hasattr(loc, \"Point\"):\r\n        return loc.Point\r\n    box = door.get_BoundingBox(None)\r\n    if box is None:\r\n        return None\r\n    return (box.Min + box.Max) / 2.0\r\n\r\n\r\ndef main():\r\n    apply_changes = bool(IN[0]) if len(IN) > 0 else False\r\n    sep = str(IN[1]) if len(IN) > 1 and IN[1] is not None else \"-\"\r\n\r\n    doors = (FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors)\r\n             .WhereElementIsNotElementType().ToElements())\r\n\r\n    by_room, no_room = {}, []\r\n    for door in doors:\r\n        room = room_of(door)\r\n        if room is None:\r\n            no_room.append(door)\r\n        else:\r\n            by_room.setdefault(room.Number, []).append(door)\r\n\r\n    # Work out the new Marks first (nothing changes yet)\r\n    plan = []    # (door, old mark, new mark, room number)\r\n    for number in sorted(by_room):\r\n        group = by_room[number]\r\n        def sort_key(d):\r\n            p = position(d)\r\n            return (0, 0) if p is None else (round(p.X, 2), round(p.Y, 2))\r\n        group.sort(key=sort_key)\r\n        for i, door in enumerate(group, 1):\r\n            mark = door.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)\r\n            plan.append((door, mark.AsString() or \"\", \"{}{}{}\".format(number, sep, i), number))\r\n\r\n    to_change = [p for p in plan if p[1] != p[2]]\r\n    report = []\r\n\r\n    if apply_changes and to_change:\r\n        TransactionManager.Instance.EnsureInTransaction(doc)\r\n        try:\r\n            # Pass 1: temporary marks, so two doors never share a Mark half-way through\r\n            for door, old, new, num in to_change:\r\n                door.get_Parameter(BuiltInParameter.ALL_MODEL_MARK).Set(\"tmp-{}\".format(door.Id.Value))\r\n            # Pass 2: the real marks\r\n            for door, old, new, num in to_change:\r\n                door.get_Parameter(BuiltInParameter.ALL_MODEL_MARK).Set(new)\r\n        finally:\r\n            TransactionManager.Instance.TransactionTaskDone()\r\n\r\n    verb = \"SET\" if apply_changes else \"WOULD SET\"\r\n    for door, old, new, num in to_change:\r\n        report.append(\"{} | door {} ({}): '{}' -> '{}'\".format(\r\n            verb, door.Id.Value, door.Name, old, new))\r\n    for door in no_room:\r\n        report.append(\"NO ROOM | door {} ({}) mark '{}' left unchanged\".format(\r\n            door.Id.Value, door.Name,\r\n            door.get_Parameter(BuiltInParameter.ALL_MODEL_MARK).AsString() or \"\"))\r\n\r\n    mode = \"APPLIED\" if apply_changes else \"PREVIEW (set Apply to True to write)\"\r\n    report.insert(0, \"{}: {} doors, {} to renumber, {} already right, {} without a room\".format(\r\n        mode, len(doors), len(to_change), len(plan) - len(to_change), len(no_room)))\r\n    return report\r\n\r\n\r\ntry:\r\n    OUT = main()\r\nexcept Exception:\r\n    OUT = [\"ERROR - copy this whole message back to the AI:\", traceback.format_exc()]\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "0d8be373c16946058c03db7bee5dcd01",
+      "Inputs": [
+        {
+          "Id": "79e8273c8b5a44e0b119e9aaeae6c653",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "98011ab4b3984e2d93d9df9a4a7ef0c0",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "7eaa675e438643f9a3d9a8ae21fc730c",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "d8e320e33d614ad8a187bfa89e64fbb3",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4241f52cd9d64c05aa8663459c719ebb",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "83c173419ed74ba4b70e5a0379dff671",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "1ae4a4e81b5449569975b1019f51fadc",
+      "End": "79e8273c8b5a44e0b119e9aaeae6c653",
+      "Id": "aec2878f9df6488d8c9a2bd5cdc34e09",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b661692576db4f0d869b69dcbd84e656",
+      "End": "98011ab4b3984e2d93d9df9a4a7ef0c0",
+      "Id": "5ef5746bb471419e93844960095981de",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "7eaa675e438643f9a3d9a8ae21fc730c",
+      "End": "d8e320e33d614ad8a187bfa89e64fbb3",
+      "Id": "6ca3fc8b29f84a559378ac66f716ea18",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Apply (False = preview)",
+        "ShowGeometry": true,
+        "Id": "067e32b8790d4b89ad792b599d1d0f0f",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Separator",
+        "ShowGeometry": true,
+        "Id": "bbccfa74ba8d45539d2a3c1853773421",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 150
+      },
+      {
+        "Name": "Renumber doors (Python)",
+        "ShowGeometry": true,
+        "Id": "0d8be373c16946058c03db7bee5dcd01",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 300,
+        "Y": 50
+      },
+      {
+        "Name": "Report",
+        "ShowGeometry": true,
+        "Id": "83c173419ed74ba4b70e5a0379dff671",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 650,
+        "Y": 50
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "b488ea60962d4355bbb6ffca3dd5f8a2",
+        "Title": "Run with Apply = False first and read the report. Then Apply = True. One Ctrl+Z in Revit undoes the whole run. Test on a copy.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

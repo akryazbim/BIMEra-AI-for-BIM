@@ -1,0 +1,169 @@
+<Window x:Class="BIMEra.ModelQA.UI.QaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BIMEra Model QA" Width="1040" Height="660" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="13">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/BIMEra.ModelQA;component/UI/Theme.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid x:Name="Root" Background="{StaticResource Paper}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>  <!-- header: model name + time -->
+      <RowDefinition Height="Auto"/>  <!-- count cards -->
+      <RowDefinition Height="Auto"/>  <!-- filter bar -->
+      <RowDefinition Height="*"/>     <!-- the list -->
+      <RowDefinition Height="Auto"/>  <!-- status + buttons -->
+      <RowDefinition Height="Auto"/>  <!-- title-block strip -->
+    </Grid.RowDefinitions>
+
+    <!-- Header: the model name, the summary, and when the check ran -->
+    <Grid Grid.Row="0" Margin="16,12,16,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Style="{StaticResource Title}" TextTrimming="CharacterEllipsis">
+          <Run Text="Model QA"/><Run Text="  ·  " Foreground="{StaticResource Muted}"/><Run Text="{Binding ModelName, Mode=OneWay}"/>
+        </TextBlock>
+        <TextBlock Text="{Binding Summary}" Style="{StaticResource Small}" Margin="0,2,0,0"/>
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="{Binding CheckedText}" Style="{StaticResource Small}"
+                 VerticalAlignment="Bottom" Margin="16,0,0,2"/>
+    </Grid>
+
+    <!-- One card per check. Click = show only that check; click again = show all. -->
+    <ItemsControl Grid.Row="1" Margin="16,0,6,10" ItemsSource="{Binding Cards}" Focusable="False">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Rows="1"/>
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Style="{StaticResource QaCard}"
+                  Command="{Binding DataContext.CardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                  CommandParameter="{Binding}" ToolTip="{Binding ToolTip}"
+                  AutomationProperties.Name="{Binding Name}">
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" Style="{StaticResource Small}" FontFamily="Segoe UI Semibold"
+                         TextTrimming="CharacterEllipsis"/>
+              <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                <TextBlock Text="{Binding CountText}" FontFamily="Segoe UI Semibold" FontSize="26" VerticalAlignment="Bottom">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsRed}" Value="True">
+                          <Setter Property="Foreground" Value="{StaticResource Redline}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{Binding Subtitle}" FontSize="12" Margin="8,0,0,6" VerticalAlignment="Bottom">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Failed}" Value="True">
+                          <Setter Property="Foreground" Value="{StaticResource Redline}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Filter bar: pick a check, search all columns -->
+    <Grid Grid.Row="2" Margin="16,0,16,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="200"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="Check:" Style="{StaticResource Label}"/>
+      <ComboBox Grid.Column="1" ItemsSource="{Binding CheckOptions}" SelectedItem="{Binding SelectedCheck, Mode=TwoWay}"
+                AutomationProperties.Name="Check"/>
+      <TextBlock Grid.Column="2" Text="Search:" Style="{StaticResource Label}" Margin="16,0,6,0"/>
+      <TextBox Grid.Column="3" x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+               ToolTip="Searches every column: check, severity, problem, element, details and element id"
+               AutomationProperties.Name="Search"/>
+      <TextBlock Grid.Column="4" Text="{Binding ShowingText}" Style="{StaticResource Label}" Margin="12,0,0,0"/>
+    </Grid>
+
+    <!-- The list: one row per problem, errors first -->
+    <DataGrid Grid.Row="3" x:Name="ProblemsGrid" Margin="16,0,16,0"
+              ItemsSource="{Binding RowsView}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+              MouseDoubleClick="Grid_MouseDoubleClick" AutomationProperties.Name="Problems">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Check" Binding="{Binding Check}" Width="135" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Severity" Binding="{Binding Severity}" Width="80" SortMemberPath="SeverityRank"
+                            ElementStyle="{StaticResource SeverityText}"/>
+        <DataGridTextColumn Header="Problem" Binding="{Binding Problem}" Width="2*" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Element" Binding="{Binding ElementText}" Width="1.3*" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Details" Binding="{Binding Details}" Width="2.4*" ElementStyle="{StaticResource CellText}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <!-- Status line and buttons -->
+    <Grid Grid.Row="4" Margin="16,10,16,10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Status}" Style="{StaticResource Small}" VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,0,8,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}"
+                ToolTip="Run the checks again on the open model"/>
+        <Button Content="Select &amp; zoom" Style="{StaticResource PrimaryButton}" Command="{Binding SelectZoomCommand}"
+                ToolTip="Select the element in Revit and zoom to it (for a view: open it). Same as double-clicking a row."/>
+        <Button Content="Export CSV" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}"
+                ToolTip="Save the rows you can see now to a CSV file"/>
+        <Button Content="Close" Style="{StaticResource SecondaryButton}" Command="{Binding CloseCommand}"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Title-block strip, like the bottom of a drawing sheet -->
+    <Border Grid.Row="5" Background="{StaticResource Panel}" BorderBrush="{StaticResource Ink}" BorderThickness="0,1.5,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="BIMEra" FontFamily="Segoe UI Semibold" FontSize="13" Margin="16,6,16,6" VerticalAlignment="Center"/>
+        <Border Grid.Column="1" BorderBrush="{StaticResource Rule}" BorderThickness="1,0,0,0">
+          <TextBlock Margin="12,6" Style="{StaticResource Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+            <Run Text="MODEL QA  ·  "/><Run Text="{Binding ModelName, Mode=OneWay}" Foreground="{StaticResource Ink}"/>
+          </TextBlock>
+        </Border>
+        <Border Grid.Column="2" BorderBrush="{StaticResource Rule}" BorderThickness="1,0,0,0">
+          <TextBlock Margin="12,6" Style="{StaticResource Small}" VerticalAlignment="Center">
+            <Run Text="DATE  "/><Run Text="{Binding DateText, Mode=OneWay}" Foreground="{StaticResource Ink}"/>
+          </TextBlock>
+        </Border>
+        <Border Grid.Column="3" BorderBrush="{StaticResource Rule}" BorderThickness="1,0,0,0">
+          <TextBlock Margin="12,6,16,6" Style="{StaticResource Small}" VerticalAlignment="Center">
+            <Run Text="SHEET  "/><Run Text="QA-01" FontFamily="Segoe UI Semibold" Foreground="{StaticResource Ink}"/>
+          </TextBlock>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

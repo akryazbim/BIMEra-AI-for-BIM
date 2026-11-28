@@ -1,0 +1,319 @@
+{
+  "Uuid": "ace85cd1-eae2-4ae4-a678-ee03678db658",
+  "IsCustomNode": false,
+  "Description": "Writes when Apply = True. Creates sheets from 'number, name' lines; skips numbers that exist.",
+  "Name": "06 Sheets from a list",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "3294501ad70a49ccaed52035f777762e",
+      "Name": "Sheets (number, name; ...)",
+      "Type": "string",
+      "Type2": "string",
+      "Value": "A901, AI Demo Sheet 1; A902, AI Demo Sheet 2; A903, AI Demo Sheet 3",
+      "Description": "Creates a string"
+    },
+    {
+      "Id": "0a3c2b546c3d441f835ff148e75dd1ea",
+      "Name": "Title block (empty = first found)",
+      "Type": "string",
+      "Type2": "string",
+      "Value": "",
+      "Description": "Creates a string"
+    },
+    {
+      "Id": "31a62d6e9c3e4475b17010c3594c046c",
+      "Name": "Apply (False = preview)",
+      "Type": "boolean",
+      "Type2": "boolean",
+      "Value": "false",
+      "Description": "Enables selection between True and False"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "b64f4da1b30048fab64276da053f58a1",
+      "Name": "Report",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "NodeType": "StringInputNode",
+      "InputValue": "A901, AI Demo Sheet 1; A902, AI Demo Sheet 2; A903, AI Demo Sheet 3",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "12491ebba34a4bb2ad9cb7c9c9abf731",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a string",
+      "Id": "3294501ad70a49ccaed52035f777762e",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "NodeType": "StringInputNode",
+      "InputValue": "",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "3765cccd0c7d40b8bca39c17be7249db",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Creates a string",
+      "Id": "0a3c2b546c3d441f835ff148e75dd1ea",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "NodeType": "BooleanInputNode",
+      "InputValue": false,
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "00a347c3ee9c49999db61e034dc896e3",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Enables selection between True and False",
+      "Id": "31a62d6e9c3e4475b17010c3594c046c",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | WRITES to the model when Apply = True\r\n# What it does: creates sheets from a list of \"number, name\" lines.\r\n#               Sheets whose number already exists are skipped (safe to run twice).\r\n# Inputs:  IN[0] = the list, e.g. [\"A101, Ground Floor Plan\", \"A102, First Floor Plan\"]\r\n#                  (a list from a Code Block, or one text with a line per sheet)\r\n#          IN[1] = title block to use: family name, type name or \"Family : Type\".\r\n#                  Leave empty to use the first title block in the model.\r\n#          IN[2] = Apply: False = preview only, True = create the sheets\r\n# Output:  OUT = readable report\r\n\r\nimport clr\r\nimport traceback\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import (FilteredElementCollector, BuiltInCategory,\r\n                               ViewSheet, FamilySymbol)\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n\r\ndef read_lines(data):\r\n    \"\"\"Accept a list of strings or one string with a line per sheet.\"\"\"\r\n    if data is None:\r\n        return []\r\n    if isinstance(data, str):\r\n        data = data.replace(\";\", \"\\n\").splitlines()\r\n    return [str(x).strip() for x in data if str(x).strip()]\r\n\r\n\r\ndef find_title_block(wanted):\r\n    blocks = list(FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks)\r\n                  .OfClass(FamilySymbol))\r\n    if not blocks:\r\n        return None, \"The model has no title block types. Load one first.\"\r\n    if not wanted:\r\n        return blocks[0], None\r\n    wanted = wanted.strip().lower()\r\n    for tb in blocks:\r\n        names = {tb.FamilyName.lower(), tb.Name.lower(),\r\n                 \"{} : {}\".format(tb.FamilyName, tb.Name).lower(),\r\n                 \"{}:{}\".format(tb.FamilyName, tb.Name).lower()}\r\n        if wanted in names:\r\n            return tb, None\r\n    options = \", \".join(\"{} : {}\".format(t.FamilyName, t.Name) for t in blocks)\r\n    return None, \"No title block called '{}'. Available: {}\".format(wanted, options)\r\n\r\n\r\ndef main():\r\n    lines = read_lines(IN[0])\r\n    tb_name = str(IN[1]) if len(IN) > 1 and IN[1] else \"\"\r\n    apply_changes = bool(IN[2]) if len(IN) > 2 else False\r\n\r\n    if not lines:\r\n        return [\"Connect a list of 'number, name' lines to IN[0].\"]\r\n\r\n    title_block, problem = find_title_block(tb_name)\r\n    if problem:\r\n        return [problem]\r\n\r\n    existing = set(s.SheetNumber for s in\r\n                   FilteredElementCollector(doc).OfClass(ViewSheet))\r\n\r\n    todo, report = [], []\r\n    for line in lines:\r\n        if \",\" not in line:\r\n            report.append(\"SKIPPED  | '{}' (expected 'number, name')\".format(line))\r\n            continue\r\n        number, name = [part.strip() for part in line.split(\",\", 1)]\r\n        if number in existing:\r\n            report.append(\"EXISTS   | {} already in the model, skipped\".format(number))\r\n            continue\r\n        existing.add(number)      # also catches the same number twice in the list\r\n        todo.append((number, name))\r\n\r\n    created = 0\r\n    if apply_changes and todo:\r\n        TransactionManager.Instance.EnsureInTransaction(doc)\r\n        try:\r\n            for number, name in todo:\r\n                try:\r\n                    sheet = ViewSheet.Create(doc, title_block.Id)\r\n                    sheet.SheetNumber = number\r\n                    sheet.Name = name\r\n                    report.append(\"CREATED  | {} - {}\".format(number, name))\r\n                    created += 1\r\n                except Exception as e:\r\n                    report.append(\"FAILED   | {} - {}: {}\".format(number, name, e))\r\n        finally:\r\n            TransactionManager.Instance.TransactionTaskDone()\r\n    else:\r\n        for number, name in todo:\r\n            report.append(\"WOULD ADD | {} - {}\".format(number, name))\r\n\r\n    mode = \"APPLIED\" if apply_changes else \"PREVIEW (set Apply to True to create)\"\r\n    report.insert(0, \"{}: {} new sheets, title block '{} : {}'\".format(\r\n        mode, created if apply_changes else len(todo),\r\n        title_block.FamilyName, title_block.Name))\r\n    return report\r\n\r\n\r\ntry:\r\n    OUT = main()\r\nexcept Exception:\r\n    OUT = [\"ERROR - copy this whole message back to the AI:\", traceback.format_exc()]\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "126e3dc338bc412baca7e965eb8a7aba",
+      "Inputs": [
+        {
+          "Id": "a5eaa16ea99345c9b0ad12e08a23e5b4",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e5a5a988c27d46e380b7f4210729e7c6",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "89da4e843d144a868138b568e107aa86",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "1affa96e7451447898b51e2cdd591ad8",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "25fa15ab80b74ede83d7e60401e09d2d",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0eb8e86b4f794162a30d5eb686412ca5",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "b64f4da1b30048fab64276da053f58a1",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "12491ebba34a4bb2ad9cb7c9c9abf731",
+      "End": "a5eaa16ea99345c9b0ad12e08a23e5b4",
+      "Id": "85e4c0e2528346e8a38e0f1599a3a522",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "3765cccd0c7d40b8bca39c17be7249db",
+      "End": "e5a5a988c27d46e380b7f4210729e7c6",
+      "Id": "75db2cd5713e4bf1976669670b2b08da",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "00a347c3ee9c49999db61e034dc896e3",
+      "End": "89da4e843d144a868138b568e107aa86",
+      "Id": "329a49301319427788415ebbd5947c2c",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1affa96e7451447898b51e2cdd591ad8",
+      "End": "25fa15ab80b74ede83d7e60401e09d2d",
+      "Id": "94ab82a931d142c09f87cc7e7c8235de",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Sheets (number, name; ...)",
+        "ShowGeometry": true,
+        "Id": "3294501ad70a49ccaed52035f777762e",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Title block (empty = first found)",
+        "ShowGeometry": true,
+        "Id": "0a3c2b546c3d441f835ff148e75dd1ea",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 150
+      },
+      {
+        "Name": "Apply (False = preview)",
+        "ShowGeometry": true,
+        "Id": "31a62d6e9c3e4475b17010c3594c046c",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 300
+      },
+      {
+        "Name": "Create sheets (Python)",
+        "ShowGeometry": true,
+        "Id": "126e3dc338bc412baca7e965eb8a7aba",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 350,
+        "Y": 100
+      },
+      {
+        "Name": "Report",
+        "ShowGeometry": true,
+        "Id": "b64f4da1b30048fab64276da053f58a1",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 700,
+        "Y": 100
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "0c3f9c3d2af1490cae9cd14340e74328",
+        "Title": "Separate sheets with ';'. Existing sheet numbers are skipped, so running twice is safe. Test on a copy.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

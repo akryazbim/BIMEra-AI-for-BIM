@@ -1,0 +1,9 @@
+{
+  "name": "bimera-bim-toolkit",
+  "description": "BIMEra BIM toolkit: convert Revit models to an office naming standard, check project file names, and audit models with an independent read-only checker. Needs a Revit MCP connected as 'revit'.",
+  "version": "1.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "BIMEra"
+  }
+}

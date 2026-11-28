@@ -1,0 +1,11 @@
+# Build output: rebuilt from the code, never commit it
+bin/
+obj/
+*.wixpdb
+# Logs and local test files
+*.log
+*.user
+.vs/
+# Revit models and backups (keep models out of the code repo)
+*.rvt
+*.000?.rvt

@@ -1,0 +1,19 @@
+{
+  "name": "revit-addin-toolkit",
+  "version": "1.1.0",
+  "description": "Build Revit add-ins in C# with Claude Code, for people who don't program: project set-up and safe code for Revit 2023-2027, modern WPF windows, testing with an honest test report, and a per-user MSI installer. Claude explains every file in plain words.",
+  "author": {
+    "name": "BIMEra"
+  },
+  "keywords": [
+    "revit",
+    "revit-api",
+    "add-in",
+    "csharp",
+    "wpf",
+    "wix",
+    "msi",
+    "bim"
+  ],
+  "license": "MIT"
+}

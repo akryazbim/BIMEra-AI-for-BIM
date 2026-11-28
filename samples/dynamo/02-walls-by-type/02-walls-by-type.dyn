@@ -1,0 +1,213 @@
+{
+  "Uuid": "5c0d4f04-4263-4f21-a438-9e81062d68ca",
+  "IsCustomNode": false,
+  "Description": "Read-only. Count, length, area and volume of walls per wall type.",
+  "Name": "02 Walls by type: quantity summary",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "da94966492f846d688e0fcf4c5d81bc8",
+      "Name": "Include curtain walls",
+      "Type": "boolean",
+      "Type2": "boolean",
+      "Value": "false",
+      "Description": "Enables selection between True and False"
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "bec546ba72fd42cdb6832349fa472ed2",
+      "Name": "Summary by wall type",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "NodeType": "BooleanInputNode",
+      "InputValue": false,
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "74fe35780bbc47eabf4a4fc33ff56329",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Enables selection between True and False",
+      "Id": "da94966492f846d688e0fcf4c5d81bc8",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Dynamo 4.2 (Revit 2027) | Python engine: PythonNet3 | read-only (changes nothing)\r\n# What it does: a quantity summary of walls grouped by wall type:\r\n#               count, total length, total area and total volume.\r\n#               Stacked walls count once (their sub-walls are skipped).\r\n# Inputs:  IN[0] = True to include curtain walls, False to skip them\r\n# Output:  OUT = [readable lines, table]\r\n#          table = list of rows you can send to Data.ExportCSV or an Excel node\r\n\r\nimport clr\r\nimport traceback\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import (FilteredElementCollector, Wall, WallKind,\r\n                               BuiltInParameter, SpecTypeId, UnitUtils, LabelUtils)\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n\r\ndef project_unit(spec):\r\n    \"\"\"The unit the project shows for a kind of value (length, area, volume).\"\"\"\r\n    return doc.GetUnits().GetFormatOptions(spec).GetUnitTypeId()\r\n\r\n\r\ndef param_value(element, bip, unit):\r\n    \"\"\"Read a built-in number parameter and convert it from Revit's feet to project units.\"\"\"\r\n    p = element.get_Parameter(bip)\r\n    if p is None or not p.HasValue:\r\n        return 0.0\r\n    return UnitUtils.ConvertFromInternalUnits(p.AsDouble(), unit)\r\n\r\n\r\ndef main():\r\n    include_curtain = bool(IN[0]) if len(IN) > 0 and IN[0] is not None else False\r\n\r\n    len_u, area_u, vol_u = (project_unit(SpecTypeId.Length),\r\n                            project_unit(SpecTypeId.Area),\r\n                            project_unit(SpecTypeId.Volume))\r\n\r\n    totals = {}   # wall type name -> [count, length, area, volume]\r\n    walls = FilteredElementCollector(doc).OfClass(Wall).WhereElementIsNotElementType()\r\n    for wall in walls:\r\n        if wall.IsStackedWallMember:\r\n            continue      # a piece inside a stacked wall: the stacked wall itself is counted\r\n        if wall.WallType.Kind == WallKind.Curtain and not include_curtain:\r\n            continue\r\n        row = totals.setdefault(wall.WallType.get_Parameter(\r\n            BuiltInParameter.SYMBOL_NAME_PARAM).AsString(), [0, 0.0, 0.0, 0.0])\r\n        row[0] += 1\r\n        row[1] += param_value(wall, BuiltInParameter.CURVE_ELEM_LENGTH, len_u)\r\n        row[2] += param_value(wall, BuiltInParameter.HOST_AREA_COMPUTED, area_u)\r\n        row[3] += param_value(wall, BuiltInParameter.HOST_VOLUME_COMPUTED, vol_u)\r\n\r\n    if not totals:\r\n        return [[\"No walls found.\"], []]\r\n\r\n    lu, au, vu = (LabelUtils.GetLabelForUnit(u) for u in (len_u, area_u, vol_u))\r\n    header = [\"Wall type\", \"Count\", \"Length ({})\".format(lu),\r\n              \"Area ({})\".format(au), \"Volume ({})\".format(vu)]\r\n    table = [header]\r\n    lines = []\r\n    for name in sorted(totals):\r\n        c, l, a, v = totals[name]\r\n        table.append([name, c, round(l, 2), round(a, 2), round(v, 3)])\r\n        lines.append(\"{} | {} walls | {:.2f} {} | {:.2f} {} | {:.3f} {}\"\r\n                     .format(name, c, l, lu, a, au, v, vu))\r\n\r\n    count = sum(r[0] for r in totals.values())\r\n    lines.insert(0, \"{} walls in {} types\".format(count, len(totals)))\r\n    return [lines, table]\r\n\r\n\r\ntry:\r\n    OUT = main()\r\nexcept Exception:\r\n    OUT = [\"ERROR - copy this whole message back to the AI:\", traceback.format_exc()]\r\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "NodeType": "PythonScriptNode",
+      "Id": "dcfb5d9203ff4c739aa8a3760034e85e",
+      "Inputs": [
+        {
+          "Id": "107d119fb13f47a5b70071377d9a6165",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "a3295d23f3c04948a393d72837ff86fa",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Runs an embedded Python script.",
+      "Replication": "Disabled"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "3a31f4e724e1421ebce20ded16a05180",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "d3fda80085d148eaa8df9033c18e3a45",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Description": "Visualizes a node's output",
+      "Id": "bec546ba72fd42cdb6832349fa472ed2",
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "74fe35780bbc47eabf4a4fc33ff56329",
+      "End": "107d119fb13f47a5b70071377d9a6165",
+      "Id": "4a471ead134246f1a231984e7a141cfc",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a3295d23f3c04948a393d72837ff86fa",
+      "End": "3a31f4e724e1421ebce20ded16a05180",
+      "Id": "b7ed3ab5160c4a5ea020254ff78db197",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [],
+  "Author": "BIMEra course (AI for BIM Professionals)",
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.1.5887",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Name": "Include curtain walls",
+        "ShowGeometry": true,
+        "Id": "da94966492f846d688e0fcf4c5d81bc8",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "Name": "Walls by type (Python)",
+        "ShowGeometry": true,
+        "Id": "dcfb5d9203ff4c739aa8a3760034e85e",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 300,
+        "Y": 0
+      },
+      {
+        "Name": "Summary by wall type",
+        "ShowGeometry": true,
+        "Id": "bec546ba72fd42cdb6832349fa472ed2",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "X": 650,
+        "Y": 0
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "aab4335a41594c1eb9c73a1300ff7442",
+        "Title": "OUT = [readable lines, table]. Send the table (index 1) to Data.ExportCSV if you want a file.",
+        "DescriptionText": null,
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [],
+        "HasNestedGroups": false,
+        "Left": 0,
+        "Top": -150,
+        "Width": 0.0,
+        "Height": 0.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 0.0,
+        "InitialHeight": 0.0,
+        "TextblockHeight": 0.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 0.8
+  }
+}

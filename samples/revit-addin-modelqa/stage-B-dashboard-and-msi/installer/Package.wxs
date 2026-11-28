@@ -1,0 +1,47 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!--
+    BIMEra Model QA: per-user MSI (no admin rights).
+    Installs, for Revit 2027, into %APPDATA%\Autodesk\Revit\Addins\2027\ :
+      BIMEra.ModelQA.addin          Revit's address book for the add-in
+      BIMEra.ModelQA\               the add-in itself (BIMEra.ModelQA.dll)
+    Nothing else: no scripts, no custom actions, no other folders.
+    Version comes from the DLL (<Version> in the .csproj). UpgradeCode must NEVER change.
+  -->
+  <Package Name="BIMEra Model QA for Revit" Manufacturer="BIMEra"
+           Version="!(bind.FileVersion.Dll2027)"
+           UpgradeCode="748ec77c-4106-4a25-acad-cfe8e2cd52a9"
+           Scope="perUser" Compressed="yes" InstallerVersion="500">
+    <SummaryInformation Description="BIMEra Model QA add-in for Revit 2027" />
+    <!-- A newer MSI replaces the old one in place; the same version can be reinstalled. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of BIMEra Model QA is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPCOMMENTS" Value="Revit 2027 add-in. Close Revit before installing, updating or removing." />
+
+    <!-- %APPDATA%\Autodesk\Revit\Addins\2027 -->
+    <StandardDirectory Id="AppDataFolder">
+      <Directory Id="AutodeskDir" Name="Autodesk">
+        <Directory Id="RevitDir" Name="Revit">
+          <Directory Id="AddinsDir" Name="Addins">
+            <Directory Id="Addins2027" Name="2027">
+              <Directory Id="App2027" Name="BIMEra.ModelQA" />
+            </Directory>
+            <!-- To add a year: copy the 2027 Directory and Feature blocks, replace 2027. -->
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Revit2027" Title="Revit 2027" Level="1">
+      <Component Id="Manifest2027" Directory="Addins2027" Guid="*">
+        <File Id="Addin2027" Source="$(var.BuildRoot)\2027\BIMEra.ModelQA.addin" />
+      </Component>
+      <Component Id="Dll2027Component" Directory="App2027" Guid="*">
+        <File Id="Dll2027" Source="$(var.BuildRoot)\2027\BIMEra.ModelQA.dll" />
+        <RemoveFolder Id="RemoveApp2027" On="uninstall" />
+      </Component>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+  </Package>
+</Wix>

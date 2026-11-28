@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Opens the real Model QA window with demo data OUTSIDE Revit, saves pictures of it to
+       docs\preview\ and checks the window's logic (cards, search, export, select).
+       It uses a fake Revit connection, so it proves the layout and logic, not the Revit part.
+       AssemblyName must be BIMEra.ModelQA so the window finds its Theme.xaml like it does in Revit. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>BIMEra.ModelQA</AssemblyName>
+    <RootNamespace>BIMEra.ModelQA</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\BIMEra.ModelQA\Core\Model\*.cs" Link="Linked\Core\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\BIMEra.ModelQA\UI\Mvvm.cs" Link="UI\Mvvm.cs" />
+    <Compile Include="..\..\src\BIMEra.ModelQA\UI\IQaBackend.cs" Link="UI\IQaBackend.cs" />
+    <Compile Include="..\..\src\BIMEra.ModelQA\UI\QaViewModel.cs" Link="UI\QaViewModel.cs" />
+    <Compile Include="..\..\src\BIMEra.ModelQA\UI\QaWindow.xaml.cs" Link="UI\QaWindow.xaml.cs" DependentUpon="QaWindow.xaml" />
+    <Page Include="..\..\src\BIMEra.ModelQA\UI\QaWindow.xaml" Link="UI\QaWindow.xaml" />
+    <Page Include="..\..\src\BIMEra.ModelQA\UI\Theme.xaml" Link="UI\Theme.xaml" />
+    <Compile Include="..\Shared\DemoData.cs" Link="Shared\DemoData.cs" />
+  </ItemGroup>
+</Project>
