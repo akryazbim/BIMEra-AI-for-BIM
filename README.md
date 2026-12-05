@@ -9,6 +9,7 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 1. **New to AI?** Read the [Prompt Engineering guide](guides/Prompt-Engineering-for-BIM-Professionals.pdf) and the [Session 2 reference](guides/Session-2-Prompt-Engineering.pdf).
 2. **Want the AI to follow your office's way of working?** Install a [skill](skills/). Start with [`dynamo-python-revit`](skills/dynamo-python-revit/) or [`pyrevit-tools-revit`](skills/pyrevit-tools-revit/).
 3. **Want to see working examples?** Open the [samples](samples/): Dynamo graphs, a pyRevit extension and a C# Revit add-in.
+4. **Want your AI app to work in Revit?** Install the [BIMEra Revit MCP](#bimera-revit-mcp).
 
 ## What's inside
 
@@ -28,9 +29,17 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 | 1 | **AI basics for BIM.** How large language models work, the AI landscape, models and limits, chat vs agent. The brain (the AI), the hands (MCP) and the workshop (Revit). | Background for everything else. |
 | 2 | **Prompt engineering.** From a vague prompt to a clear brief: goal, context, rules, format, examples. A first look at skills. | [Session 2 guide](guides/Session-2-Prompt-Engineering.pdf), [Prompt Engineering guide](guides/Prompt-Engineering-for-BIM-Professionals.pdf), [`skyline-file-naming`](skills/skyline-file-naming/) skill |
 | 3 | **Skills, plugins and sub-agents.** Teach the AI your standards once, reuse them; bundle skills into a plugin; let an independent checker review the work. | [Session 3 guide](guides/Session-3-Skills-Plugins-Subagents.pdf), [`bimera-revit-standards`](skills/bimera-revit-standards/) skill, [`bimera-bim-toolkit`](plugins/bimera-bim-toolkit/) plugin |
-| 4 | **MCP: how AI reaches Revit.** What an MCP server is, how a request travels from the AI to Revit and back, tools vs code, safety, connecting one MCP to several AI apps. | [Session 4 guide](guides/Session-4-MCP.pdf) |
+| 4 | **MCP: how AI reaches Revit.** What an MCP server is, how a request travels from the AI to Revit and back, tools vs code, safety, connecting one MCP to several AI apps. | [Session 4 guide](guides/Session-4-MCP.pdf), [BIMEra Revit MCP](#bimera-revit-mcp) installer |
 | 5 | **Dynamo and pyRevit with AI.** AI-written Python for Dynamo; pyRevit buttons built with Claude Code. | [Skills guide](guides/S5-SK-skills-guide.pdf), [`dynamo-python-revit`](skills/dynamo-python-revit/) and [`pyrevit-tools-revit`](skills/pyrevit-tools-revit/) skills, [Dynamo samples](samples/dynamo/), [pyRevit extension](samples/pyrevit-extension/) |
 | 6 | **Revit add-ins (C#) with AI.** Claude Code vs chat, project memory (`CLAUDE.md`), project skills; the three key parts of an add-in (`.addin` manifest, `IExternalApplication`, `IExternalCommand`); a modern window; an MSI installer. | [`revit-addin-toolkit`](plugins/revit-addin-toolkit/) plugin, [Model QA add-in source](samples/revit-addin-modelqa/) |
+
+## BIMEra Revit MCP
+
+The MCP server from Session 4: it lets AI apps (Claude, Codex, Cursor, Antigravity) work with Revit 2023–2027, and with AutoCAD 2023–2027 if you have it. One installer for Windows, no admin rights needed.
+
+**[Download BIMEra Revit MCP 2.5.6 (.msi)](https://github.com/akryazbim/BIMEra-AI-for-BIM/releases/download/revit-mcp-v2.5.6/BIMEra-Revit-MCP-Setup-2.5.6.msi)**
+
+Close Claude desktop, then run the installer. If Windows says *Windows protected your PC*, click **More info › Run anyway**. Start Revit and click **Always Load** when it asks about the add-in. The [release page](https://github.com/akryazbim/BIMEra-AI-for-BIM/releases/tag/revit-mcp-v2.5.6) has the full steps, and newer versions appear under [Releases](https://github.com/akryazbim/BIMEra-AI-for-BIM/releases).
 
 ## How to install a skill
 
@@ -62,6 +71,7 @@ Menus in AI apps change often. If a menu name above has moved, look for "Skills"
 
 - Code, skills and plugins: [MIT](LICENSE).
 - Guides and documents (PDFs, READMEs and cards): [CC BY 4.0](LICENSE-docs).
+- The BIMEra Revit MCP installer: its own licence, shown when you install.
 - Third-party names and tools: see [NOTICE](NOTICE.md).
 
 Revit, Dynamo and AutoCAD are trademarks of Autodesk, Inc. Claude is a trademark of Anthropic. This course is independent and not endorsed by either company.
