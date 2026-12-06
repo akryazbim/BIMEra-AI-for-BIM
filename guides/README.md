@@ -9,5 +9,6 @@ PDF guides from the course, A4, in the course's light "drafting sheet" style. Re
 | [Session 3: Skills, Plugins and Sub-agents](Session-3-Skills-Plugins-Subagents.pdf) | 7 | What skills are and how to write and update them, plugins, sub-agents and when (not) to use them. |
 | [Session 4: MCP, how AI reaches Revit](Session-4-MCP.pdf) | 8 | What MCP is, how a request travels to Revit and back, tools vs code, safety and data, the landscape. |
 | [Session 5: Revit AI Skills Guide](S5-SK-skills-guide.pdf) | 1 | How to install and use the `dynamo-python-revit` and `pyrevit-tools-revit` skills, per Revit year. |
+| [Session 7: The Cloud and Autodesk APS](Session-7-Cloud-and-APS.pdf) | 7 | Client and server, REST, JSON and status codes, Revit and Autodesk's cloud, passes (2-legged and 3-legged), setting up your own APS app and `.env`, building with AI, keeping keys safe. |
 
 Licence: [CC BY 4.0](../LICENSE-docs). You may share and adapt these guides, also commercially, as long as you credit **BIMEra, *AI for BIM Professionals***.
