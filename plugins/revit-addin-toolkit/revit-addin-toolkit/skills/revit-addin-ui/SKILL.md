@@ -5,7 +5,9 @@ description: Use when a Revit C# add-in needs a window or a better-looking inter
 
 # Modern WPF windows for Revit add-ins (BIMEra)
 
-Written by BIMEra for Session 6. Version 1.0, 21 Nov 2026.
+Written by BIMEra for Session 6. Version 1.1, 6 Dec 2026.
+
+Change log: 1.1 (6 Dec 2026) rule 11, stable AutomationIds so the testing loop can find every control. 1.0 (21 Nov 2026) first version.
 Use together with `revit-addin-dev` (project, safety, error handling).
 
 ## Who you are working for
@@ -38,6 +40,7 @@ The user is a BIM professional describing a screen in their own words, not a dev
 8. **Export CSV:** `Microsoft.Win32.SaveFileDialog` (the user picks where), UTF-8 **with BOM** so Excel shows non-English text, quote fields with commas/quotes/new lines, export the rows **currently shown** (after filter/search). Write nothing anywhere else.
 9. **The model may change while a modeless window is open.** Show "Results from <time>" and a Refresh button; when an element no longer exists, say "This element no longer exists; press Refresh".
 10. **Closing the document:** if the user switches or closes the model, the window's results belong to the old model. Store the document's title with the results and refuse select/zoom on a different model ("Results are for <model>; press Refresh").
+11. **Make it testable: give every control a stable name.** Add `AutomationProperties.AutomationId` to every button, text box, drop-down, list and every text that shows a result (counts, status line, "Showing x of y"), and to repeated items through their template (for a card: bind it, e.g. `AutomationProperties.AutomationId="{Binding Key, StringFormat=Card_{0}}"`). Use short English ids that don't change when the caption changes: `CloseButton`, `RefreshButton`, `ExportCsvButton`, `SearchBox`, `CheckFilter`, `ProblemsGrid`, `StatusText`, `CountText_Rooms`. The `revit-addin-testing` loop uses these ids with Windows UI Automation to press buttons and read results without screenshots. Give the window a fixed `Title` (it's how the window is found) and every button a text caption.
 
 ## Files (typical)
 

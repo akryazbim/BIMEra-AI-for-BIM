@@ -157,6 +157,21 @@ Bind the search box with `UpdateSourceTrigger=PropertyChanged` so the list filte
 </Window>
 ```
 
+Stable ids for testing (rule 11), for example in the action bar, the filter bar and a card template:
+
+```xml
+<TextBox x:Name="SearchBox" AutomationProperties.AutomationId="SearchBox" AutomationProperties.Name="Search" .../>
+<ComboBox AutomationProperties.AutomationId="CheckFilter" AutomationProperties.Name="Check" .../>
+<TextBlock AutomationProperties.AutomationId="ShowingText" Text="{Binding ShowingText}"/>
+<TextBlock AutomationProperties.AutomationId="StatusText" Text="{Binding Status}"/>
+<Button Content="Refresh" AutomationProperties.AutomationId="RefreshButton" Command="{Binding RefreshCommand}"/>
+<Button Content="Close" AutomationProperties.AutomationId="CloseButton" Command="{Binding CloseCommand}"/>
+<!-- inside the card DataTemplate: one id per card, from the data -->
+<Button AutomationProperties.AutomationId="{Binding Key, StringFormat=Card_{0}}" ...>
+  <TextBlock AutomationProperties.AutomationId="{Binding Key, StringFormat=CardCount_{0}}" Text="{Binding Count}"/>
+</Button>
+```
+
 `Background="{StaticResource Paper}"` on the `Window` element itself can fail because the window's own resources load after its attributes. Set the background on the root `Grid` instead, or use `DynamicResource`.
 
 ## 4. Title-block strip
