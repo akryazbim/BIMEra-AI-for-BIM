@@ -16,7 +16,7 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 | Folder | What you'll find |
 |---|---|
 | [`guides/`](guides/) | PDF guides: prompt engineering, and one reference PDF each for Sessions 2, 3, 4 and 5. |
-| [`skills/`](skills/) | Skills you can add to Claude: Dynamo Python, pyRevit tools, an office Revit standard, a file-naming checker. Each comes as a ready **zip**. |
+| [`skills/`](skills/) | Skills you can add to Claude: Autodesk APS (cloud), Dynamo Python, pyRevit tools, an office Revit standard, a file-naming checker. Each comes as a ready **zip**. |
 | [`plugins/`](plugins/) | Plugins (bundles of skills plus extras): the Revit add-in toolkit and the BIMEra BIM toolkit. |
 | [`samples/dynamo/`](samples/dynamo/) | 7 Dynamo graphs with their Python code and a card that explains each one. |
 | [`samples/pyrevit-extension/`](samples/pyrevit-extension/) | A pyRevit extension with three tools: Sheet Standardiser, Duct Openings, Model QA. |
@@ -32,6 +32,7 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 | 4 | **MCP: how AI reaches Revit.** What an MCP server is, how a request travels from the AI to Revit and back, tools vs code, safety, connecting one MCP to several AI apps. | [Session 4 guide](guides/Session-4-MCP.pdf), [BIMEra Revit MCP](#bimera-revit-mcp) installer |
 | 5 | **Dynamo and pyRevit with AI.** AI-written Python for Dynamo; pyRevit buttons built with Claude Code. | [Skills guide](guides/S5-SK-skills-guide.pdf), [`dynamo-python-revit`](skills/dynamo-python-revit/) and [`pyrevit-tools-revit`](skills/pyrevit-tools-revit/) skills, [Dynamo samples](samples/dynamo/), [pyRevit extension](samples/pyrevit-extension/) |
 | 6 | **Revit add-ins (C#) with AI.** Claude Code vs chat, project memory (`CLAUDE.md`), project skills; the three key parts of an add-in (`.addin` manifest, `IExternalApplication`, `IExternalCommand`); a modern window; an MSI installer. | [`revit-addin-toolkit`](plugins/revit-addin-toolkit/) plugin, [Model QA add-in source](samples/revit-addin-modelqa/) |
+| 7 | **The cloud and Autodesk APS.** Client and server, web APIs (REST, JSON, status codes), an APS app with its Client ID and secret, passes (2-legged and 3-legged tokens), a Revit model in a web page you can send, Model QA on the web without Revit, keeping keys safe. | [`aps-dev`](skills/aps-dev/) skill |
 
 ## BIMEra Revit MCP
 
