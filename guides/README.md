@@ -10,5 +10,6 @@ PDF guides from the course, A4, in the course's light "drafting sheet" style. Re
 | [Session 4: MCP, how AI reaches Revit](Session-4-MCP.pdf) | 8 | What MCP is, how a request travels to Revit and back, tools vs code, safety and data, the landscape. |
 | [Session 5: Revit AI Skills Guide](S5-SK-skills-guide.pdf) | 1 | How to install and use the `dynamo-python-revit` and `pyrevit-tools-revit` skills, per Revit year. |
 | [Session 7: The Cloud and Autodesk APS](Session-7-Cloud-and-APS.pdf) | 7 | Client and server, REST, JSON and status codes, Revit and Autodesk's cloud, passes (2-legged and 3-legged), setting up your own APS app and `.env`, building with AI, keeping keys safe. |
+| [Session 8: AI Security and Reliability](Session-8-AI-Security-and-Reliability.pdf) | 8 | Thirteen short stories: AI-written scams and deepfakes, how AI can break a Revit model, prompt injection (planted notes, hidden text), malicious skills and MCP servers, leaked keys, client data in AI chats. Each one ends with how to prevent it and a prompt to copy. |
 
 Licence: [CC BY 4.0](../LICENSE-docs). You may share and adapt these guides, also commercially, as long as you credit **BIMEra, *AI for BIM Professionals***.
