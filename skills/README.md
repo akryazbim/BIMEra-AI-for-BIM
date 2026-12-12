@@ -4,6 +4,7 @@ A **skill** is a small folder of instructions (a `SKILL.md` file, sometimes with
 
 | Skill | Session | What it does | Revit |
 |---|---|---|---|
+| [`addon-security-check`](addon-security-check/) | 8 | Checks a downloaded skill, plugin, MCP server, Revit add-in, pyRevit extension, Dynamo package or project folder **before you install or open it**. Reads the code without running it and gives a plain-English verdict: LOW RISK, CAUTION, HIGH RISK or DO NOT INSTALL. | Not needed |
 | [`aps-dev`](aps-dev/) | 7 | Builds Autodesk Platform Services (APS) tools safely: uploads a Revit model, converts it, shows it in a web viewer you can send, reads properties for QA without Revit. Keeps your secret in `.env`, says what each step costs. | Not needed for the web parts |
 | [`dynamo-python-revit`](dynamo-python-revit/) | 5 | Helps with Dynamo: asks "nodes or Python?", writes Python Script node code with a preview switch, fixes pasted errors. | 2023–2027 |
 | [`pyrevit-tools-revit`](pyrevit-tools-revit/) | 5 | Builds pyRevit buttons and extensions: preview first, Yes/No, one undo, clear errors, sharing with a team. | 2023–2027 (pyRevit 7) |
