@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Revit's address book: at start-up Revit reads this file, loads the DLL and starts the class.
+     The Assembly path is relative to this file's folder. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIMEra Mask Model</Name>
+    <Assembly>BIMEra.MaskModel\BIMEra.MaskModel.dll</Assembly>
+    <!-- This add-in's own id. Never change it, never reuse it for another add-in. -->
+    <AddInId>496aecc1-2621-4911-87b2-83643eedd131</AddInId>
+    <FullClassName>BIMEra.MaskModel.App</FullClassName>
+    <VendorId>BIMEra</VendorId>
+    <VendorDescription>BIMEra, AI for BIM Professionals</VendorDescription>
+  </AddIn>
+</RevitAddIns>

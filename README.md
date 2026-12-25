@@ -9,7 +9,7 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 1. **New to AI?** Read the [Prompt Engineering guide](guides/Prompt-Engineering-for-BIM-Professionals.pdf) and the [Session 2 reference](guides/Session-2-Prompt-Engineering.pdf).
 2. **Want the AI to follow your office's way of working?** Install a [skill](skills/). Start with [`dynamo-python-revit`](skills/dynamo-python-revit/) or [`pyrevit-tools-revit`](skills/pyrevit-tools-revit/).
 3. **Downloaded an add-on?** Check it with [`addon-security-check`](skills/addon-security-check/) before you install it.
-4. **Want to see working examples?** Open the [samples](samples/): Dynamo graphs, a pyRevit extension and a C# Revit add-in.
+4. **Want to see working examples?** Open the [samples](samples/): Dynamo graphs, a pyRevit extension and two C# Revit add-ins.
 5. **Want your AI app to work in Revit?** Install the [BIMEra Revit MCP](#bimera-revit-mcp).
 
 ## What's inside
@@ -22,6 +22,7 @@ Welcome! This repository collects the **skills, plugins, guides and sample tools
 | [`samples/dynamo/`](samples/dynamo/) | 7 Dynamo graphs with their Python code and a card that explains each one. |
 | [`samples/pyrevit-extension/`](samples/pyrevit-extension/) | A pyRevit extension with three tools: Sheet Standardiser, Duct Openings, Model QA. |
 | [`samples/revit-addin-modelqa/`](samples/revit-addin-modelqa/) | The source code of a C# Revit add-in (Model QA), in two stages: basic, then a modern window plus an MSI installer project. |
+| [`samples/mask-model-addin/`](samples/mask-model-addin/) | The source code of a C# Revit add-in that saves a masked copy of your model, so an AI can work on it without seeing your client's name. |
 
 ## Session by session
 

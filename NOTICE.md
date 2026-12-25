@@ -11,12 +11,13 @@
 - **Anthropic.** Claude and Claude Code are trademarks of Anthropic, PBC. Claude is used in the course as the example AI; the ideas work with other AI assistants too. Not affiliated with or endorsed by Anthropic.
 - **pyRevit** ([pyrevitlabs/pyRevit](https://github.com/pyrevitlabs/pyRevit)) is open source under the GPL-3.0 licence. The `pyrevit-tools-revit` skill and the BIMEra Demo extension *use* pyRevit (which you install yourself) and *refer to* pyRevit's own agent skills by name; they contain none of pyRevit's code or skill text.
 - **Nice3point.Revit.Api** NuGet packages provide reference copies of the Revit API for building the add-in; they are downloaded at build time, not included here.
+- **Newtonsoft.Json** (MIT) is used by the Mask Model add-in; downloaded at build time, not included here.
 - **WiX Toolset** builds the MSI installer; downloaded at build time, not included here.
 - **ISO 19650** is an international standard by ISO. The `skyline-file-naming` skill follows its general naming approach for a fictional project and contains no text from the standard.
 
 ## Fictional names
 
-"Skyline Tower", "BIMEra standard" office models, "SPC Consultants" and "HVC Engineers" are fictional examples made for the course.
+"Skyline Tower", "BIMEra standard" office models, "SPC Consultants", "HVC Engineers" and "Riverside Trust" are fictional examples made for the course.
 
 ## No warranty
 
